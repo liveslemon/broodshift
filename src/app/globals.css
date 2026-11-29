@@ -1,0 +1,177 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@theme {
+  /* ---- Raw brand palette ---- */
+  --color-forest: #14251e; /* Deep Forest — primary brand colour */
+  --color-black: #101714; /* Almost Black — dark backgrounds / overlays */
+  --color-ivory: #f4f2e9; /* Warm Ivory — main light background */
+  --color-sage: #879b80; /* Sage — secondary elements */
+  --color-olive: #2b3027; /* Muted Olive — supporting elements (darkened: ~13.5:1 on white, was 2.6:1) */
+  --color-amber: #d9a441; /* Harvest Amber — decorative/background use only; never used as text colour */
+  --color-amber-soft: #d9a44122;
+  --color-clay: #7b4e38; /* Clay — warnings as text (darkened: ~7:1 on white, was 3.7:1) */
+  --color-white: #ffffff; /* Soft White — cards and foregrounds */
+
+  /* ---- Semantic aliases used throughout the app ---- */
+  --color-bg: var(--color-ivory);
+  --color-fg: var(--color-forest);
+  --color-muted: var(--color-olive);
+  --color-dim: #43493f; /* darkened: ~9.3:1 on white, was ~3:1 and unreadable */
+  --color-panel: var(--color-white);
+  --color-panel-2: #ece6d6;
+  --color-line: #14251e1f;
+
+  --color-ink: var(--color-black);
+  --color-yolk: var(--color-amber);
+  --color-yolk-soft: var(--color-amber-soft);
+  --color-cool: #4f6f52;
+  --color-cool-soft: #4f6f5222;
+  --color-heat: var(--color-clay);
+  --color-leaf: #436137; /* darkened: ~7:1 on white, was 3:1 */
+  --color-danger: #b3402a; /* the one colour reserved for critical/urgent text */
+  --color-grid: #5b6b4e;
+
+  /* The device's own default UI font everywhere — deliberately not a bundled
+     webfont, and not a separate monospace face for numbers either. */
+  --font-sans: -apple-system, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-mono: var(--font-sans);
+}
+
+html {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  color-scheme: light;
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-amber);
+  color: var(--color-ink);
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.slide-in {
+  animation: slide-in 0.35s ease-out both;
+}
+
+.grain {
+  background-image: radial-gradient(rgba(20, 37, 30, 0.045) 1px, transparent 1px);
+  background-size: 3px 3px;
+}
+
+input[type="range"] {
+  accent-color: var(--color-amber);
+}
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* shadcn/ui tokens, mapped onto Broodshift's own brand palette (above)
+   rather than left as generic grayscale, so the library's components read
+   as part of the same product. Light-only app (see `color-scheme: light`
+   on html), so there's no .dark block. */
+:root {
+  --background: var(--color-ivory);
+  --foreground: var(--color-forest);
+  --card: var(--color-white);
+  --card-foreground: var(--color-forest);
+  --popover: var(--color-white);
+  --popover-foreground: var(--color-forest);
+  --primary: var(--color-forest);
+  --primary-foreground: var(--color-ivory);
+  --secondary: var(--color-panel-2);
+  --secondary-foreground: var(--color-forest);
+  --muted: var(--color-panel-2);
+  --muted-foreground: var(--color-olive);
+  --accent: var(--color-panel-2);
+  --accent-foreground: var(--color-forest);
+  --destructive: var(--color-danger);
+  --border: var(--color-line);
+  --input: var(--color-line);
+  --ring: var(--color-sage);
+  --chart-1: var(--color-leaf);
+  --chart-2: var(--color-cool);
+  --chart-3: var(--color-heat);
+  --chart-4: var(--color-yolk);
+  --chart-5: var(--color-sage);
+  --radius: 0.5rem;
+  --sidebar: var(--color-forest);
+  --sidebar-foreground: var(--color-ivory);
+  --sidebar-primary: var(--color-yolk);
+  --sidebar-primary-foreground: var(--color-ink);
+  --sidebar-accent: #ffffff17;
+  --sidebar-accent-foreground: var(--color-ivory);
+  --sidebar-border: #ffffff1f;
+  --sidebar-ring: var(--color-yolk);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+.text-muted,
+.hover\:text-muted:hover {
+  color: var(--color-olive);
+}

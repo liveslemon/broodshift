@@ -1,0 +1,34 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model ResilienceStudy {
+  id                                String   @id @default(cuid())
+  scenarioId                        String
+  durationHours                     Int
+  typicalFirstBreachAt              Float?
+  typicalFirstBreachKind            String?
+  typicalHeatStressMinutes          Int
+  typicalBirdsLostByEndOfDay        Float
+  typicalDieselLitres               Float
+  typicalCoolingKWhDuringOutage     Float
+  typicalBatteryAtRestorationPct    Float
+  broodshiftFirstBreachAt           Float?
+  broodshiftFirstBreachKind         String?
+  broodshiftHeatStressMinutes       Int
+  broodshiftBirdsLostByEndOfDay     Float
+  broodshiftDieselLitres            Float
+  broodshiftCoolingKWhDuringOutage  Float
+  broodshiftBatteryAtRestorationPct Float
+  createdAt                         DateTime @default(now())
+  updatedAt                         DateTime @updatedAt
+
+  @@unique([scenarioId, durationHours])
+  @@index([updatedAt])
+}
