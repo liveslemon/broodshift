@@ -22,7 +22,7 @@ const CHANNELS: { key: keyof NotificationPrefs; label: string; detail: string }[
 ];
 
 export default function SettingsPage() {
-  const { assumptions, setAssumptions, notifications, setNotifications, role, setRole, scenarioId, mode, frames } = useSim();
+  const { assumptions, setAssumptions, notifications, setNotifications, role, scenarioId, mode, frames } = useSim();
   const [assumptionDrafts, setAssumptionDrafts] = useState(() =>
     Object.fromEntries(ASSUMPTION_FIELDS.map((field) => [field.key, String(assumptions[field.key])]))
   );
@@ -183,37 +183,16 @@ export default function SettingsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Dashboard view</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex gap-2">
-            {(["owner", "technician"] as const).map((r) => (
-              <Button key={r} variant={role === r ? "default" : "outline"} size="sm" className="capitalize" onClick={() => setRole(r)}>
-                {r}
-              </Button>
-            ))}
-          </div>
-          <p className="mt-2 text-[11px] text-muted">
-            Owner view adds cost, savings and pricing assumptions. Technician view is operational data only — climate, air,
-            water, feed, equipment and faults — with the money figures held back.
-          </p>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
           <CardTitle>Data export</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col items-start gap-2 sm:flex-row sm:items-center">
           <Button variant="outline" size="sm" onClick={exportCsv} disabled={frames.length === 0}>
             Export today&apos;s data (CSV)
           </Button>
-          {role === "owner" && (
-            <Button variant="outline" size="sm" nativeButton={false} render={<Link href="/dashboard/report" />}>
-              Open printable day report
-            </Button>
-          )}
           <span className="text-[11px] text-muted" role="status" aria-live="polite">{exportStatus}</span>
+          <p className="text-[11px] text-dim">
+            The printable day report is on Overview&apos;s Comparison tab. Switch to Owner view (top bar) to open it.
+          </p>
         </CardContent>
       </Card>
 

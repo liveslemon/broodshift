@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test src/lib/sim/*.test.ts",
+    "test": "tsx --test src/lib/sim/*.test.ts src/components/sim/*.test.tsx",
     "sim:report": "tsx scripts/report.ts",
     "postinstall": "prisma generate",
     "db:migrate:deploy": "prisma migrate deploy"

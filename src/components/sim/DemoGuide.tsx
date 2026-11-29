@@ -37,8 +37,10 @@ export default function DemoGuide() {
       <CardContent className="pt-0">
         <p className="max-w-3xl text-[12px] leading-relaxed text-muted">
           {isGuidedScenario
-            ? `${paused ? "Paused at 12:45." : "Walkthrough running."} Resume to follow the typical farm through the 13:30 grid cut, a generator failure at peak heat, and the 17:45 recovery. Compare both controllers above as the same weather unfolds.`
-            : "Jump to 12:45 on the hardest simulated day. The typical farm is selected so you can follow the grid cut and generator failure; Broodshift stays visible beside it for a like-for-like comparison."}
+            ? paused
+              ? "Paused at 12:45. Resume to play through today's incident — see Needs attention below for what's unfolding and when."
+              : "Walkthrough running. Compare both controllers above as the same weather unfolds."
+            : "Jump to 12:45 on the hardest simulated day, with the typical farm selected and Broodshift visible beside it for a like-for-like comparison."}
         </p>
         <p className="mt-1.5 text-[10.5px] text-dim">
           All readings are simulated. Starting the walkthrough changes the scenario and viewing mode, and pauses at the start point.

@@ -34,7 +34,7 @@ function statusOf(frame: { blackout: boolean; genOn: boolean; gridUp: boolean })
 }
 
 export default function TopBar() {
-  const { scenarioId, setScenarioId, mode, setMode, frame, frames, paused, togglePaused } = useSim();
+  const { scenarioId, setScenarioId, mode, setMode, frame, frames, paused, togglePaused, role, setRole } = useSim();
   const status = statusOf(frame);
   const alerts = getActiveIssues(frame).length;
   const scenarioName = SCENARIO_LIST.find((sc) => sc.id === scenarioId)?.name ?? scenarioId;
@@ -70,7 +70,7 @@ export default function TopBar() {
         </div>
 
         <div className="col-span-2 min-w-0 lg:col-span-1 lg:col-start-2 lg:row-start-1">
-          <ButtonGroup className="grid w-full grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto] lg:flex lg:w-auto">
+          <ButtonGroup className="grid w-full grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto_auto] lg:flex lg:w-auto">
             <DropdownMenu>
               <DropdownMenuTrigger
                 aria-label="Weather scenario"
@@ -108,6 +108,22 @@ export default function TopBar() {
                 <DropdownMenuRadioGroup value={mode} onValueChange={(v) => setMode(v as Mode)}>
                   <DropdownMenuRadioItem value="broodshift">Broodshift</DropdownMenuRadioItem>
                   <DropdownMenuRadioItem value="typical">Typical farm</DropdownMenuRadioItem>
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                aria-label="Dashboard view"
+                render={<Button variant="outline" size="sm" className="min-w-0 justify-between gap-1.5 text-[11px] sm:text-[12px]" />}
+              >
+                <span className="truncate capitalize">{role}</span>
+                <ChevronDown className="size-3.5 shrink-0 text-muted" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuRadioGroup value={role} onValueChange={(v) => setRole(v as typeof role)}>
+                  <DropdownMenuRadioItem value="owner">Owner</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="technician">Technician</DropdownMenuRadioItem>
                 </DropdownMenuRadioGroup>
               </DropdownMenuContent>
             </DropdownMenu>

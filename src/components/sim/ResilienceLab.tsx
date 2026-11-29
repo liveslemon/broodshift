@@ -245,6 +245,10 @@ export default function ResilienceLab() {
             <h3 className="text-[10.5px] font-semibold text-fg">Shared study library</h3>
             <span className="text-[9.5px] text-dim">Up to 8 recent comparisons</span>
           </div>
+          <p className="text-[9.5px] text-dim">
+            Saved comparisons are written to a database and visible to anyone with this link — unlike the Devices
+            page&apos;s requests, which stay in your browser tab only.
+          </p>
           {libraryState.status === "loading" && <p className="text-[10px] text-dim" role="status">Loading saved comparisons…</p>}
           {libraryState.status === "error" && (
             <p className="text-[10px] text-dim" role="status">

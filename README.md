@@ -11,7 +11,7 @@ This repository is the prototype for the *Innovation and New Technologies* CA (S
 | `/` | The pitch: problem, what Broodshift controls, insight, how it works, competitors, business model, architecture, roadmap |
 | `/dashboard` | An interactive simulation of one house: modelled climate/air/water/feed/energy status, controller actions, and a same-scenario comparison |
 
-The dashboard simulation runs in the browser, with a small stateless server API for counterfactual outage analysis. There is no database or API key to set up.
+The dashboard simulation runs in the browser, with a small server API for counterfactual outage analysis. Saved outage comparisons (the Resilience lab's "Shared study library") persist to a Postgres database (Supabase); everything else needs no database or API key to set up — see [Database setup](#database-setup-optional) below.
 
 ---
 
@@ -32,12 +32,32 @@ Open **http://localhost:3000** in your browser. Edits to the code show up instan
 Other commands:
 
 ```bash
-npm run build      # production build (what Vercel runs)
-npm run start      # serve the production build locally
-npm run lint       # check the code
-npm test           # test the simulation's key invariants and scenario outcomes
-npm run sim:report # run the simulation in the terminal and print the numbers
+npm run build              # production build (what Vercel runs)
+npm run start              # serve the production build locally
+npm run lint                # check the code
+npm test                    # test the simulation's key invariants and scenario outcomes
+npm run sim:report          # run the simulation in the terminal and print the numbers
+npm run db:migrate:deploy   # apply Prisma migrations to the configured database
 ```
+
+### Database setup (optional)
+
+The dashboard works with no database at all — the only feature that needs one is the Resilience lab's "Shared study
+library" (saving an outage comparison so it's visible across sessions/devices). Without a database, saving is disabled
+and the rest of the app is unaffected.
+
+To enable it:
+
+1. Create a free [Supabase](https://supabase.com) project.
+2. In the project folder, create `.env.local` with the pooled and direct connection strings from Supabase's
+   Database settings:
+   ```
+   DATABASE_URL="postgresql://...pooler.supabase.com:6543/postgres?pgbouncer=true"
+   DIRECT_URL="postgresql://...pooler.supabase.com:5432/postgres"
+   ```
+3. Run `npm run db:migrate:deploy` to create the `ResilienceStudy` table.
+
+When deploying (e.g. on Vercel), set the same two environment variables there.
 
 ## 2. Put it on GitHub
 
@@ -65,13 +85,13 @@ git push -u origin main
 
 `/dashboard` is a simulation demo, not a live farm console. It has no connected sensors, controller hardware, or active shadow-mode trial. Readings are replayed from a deterministic 24-hour model; use the pause button and scenario/controller selectors to inspect and compare them. Every simulated reading is computed by the model:
 
-- **Overview** (`/dashboard`) — modelled readings, active issues, controller log, day chart, an explicitly illustrative monthly estimate, and the Blackout Survival Envelope counterfactual.
+- **Overview** (`/dashboard`) — modelled readings, active issues, performance KPIs, and (in the tabs below) controller comparison, the Blackout Survival Envelope counterfactual, trends, business/equipment outlook, and the event log.
 - **Power & energy** (`/dashboard/power`) — current simulated grid/solar/battery/generator flow, a manual generator override that changes the simulation, and an illustrative 14-day cost model.
 - **Water & feed** (`/dashboard/water-feed`) — per-pen water flow (with the faulty pen flagged), the feed schedule, and heat dosing status.
 - **Devices** (`/dashboard/devices`) — a simulated sensor/controller registry with modelled readings, condition flags, and a prototype workflow to report a faulty device, order a replacement part, or request a technician visit. Requests are kept in memory for the session only; nothing is sent to a service provider.
 - **Alerts** (`/dashboard/alerts`) — the filterable event log for the selected controller and simulated day.
-- **Report** (`/dashboard/report`) — a print-friendly typical-vs-Broodshift summary of the day (reached from Settings, not the main nav).
-- **Settings** (`/dashboard/settings`) — the four business assumptions (diesel price, grid tariff, hen value, egg price) that every naira figure recomputes from live, notification channels, role view, and data export.
+- **Report** (`/dashboard/report`) — a print-friendly typical-vs-Broodshift summary of the day, linked from Overview's Comparison tab (owner view).
+- **Settings** (`/dashboard/settings`) — the four business assumptions (diesel price, grid tariff, hen value, egg price) that every naira figure recomputes from live, notification channels, and data export. The owner/technician role switch lives in the top bar, since it affects every page.
 
 ### Guided presentation walkthrough
 
@@ -83,18 +103,27 @@ The scenario comparison is deterministic and illustrative. It is not a controlle
 
 The dashboard's **Blackout Survival Envelope** calls a server-side simulation endpoint to compare the two controllers under a selected outage duration:
 
-- `POST /api/simulation/resilience` — JSON body: `{"scenarioId":"heatwave_fault","durationHours":6}`. It returns first welfare-guardrail breach, modelled heat-stress exposure, cooling delivered, battery at restoration, and diesel used for both controllers. Durations are limited to 1–8 hours and must fit within the selected 24-hour scenario.
+- `POST /api/simulation/resilience` — JSON body: `{"scenarioId":"heatwave_fault","durationHours":6}`. It returns first welfare-guardrail breach, modelled heat-stress exposure, cooling delivered, battery at restoration, and diesel used for both controllers. Durations are limited to 1–8 hours and must fit within the selected 24-hour scenario. Stateless — nothing is saved.
+- `GET`/`POST /api/simulation/studies` — reads/writes the "Shared study library": up to 8 recent saved outage comparisons, persisted to Postgres via Prisma. Returns `503` if no database is configured (see [Database setup](#database-setup-optional)).
 - `GET /api/health` — deployment health check.
 
-This is a stateless compute backend: it stores no farm records and accepts no real sensor readings or equipment commands. Its outputs are model results, not field forecasts. The same Next.js app serves the UI and API routes, so deploying the app also deploys this backend. No database or API key is required. Locally, run `npm run dev`, then check `http://localhost:3000/api/health`; the production deployment uses the same endpoints.
+These endpoints accept no real sensor readings or equipment commands, and their outputs are model results, not field forecasts. The same Next.js app serves the UI and API routes, so deploying the app also deploys this backend. Locally, run `npm run dev`, then check `http://localhost:3000/api/health`; the production deployment uses the same endpoints.
 
 ---
 
 ## Project structure
 
 ```
+prisma/
+  schema.prisma             ResilienceStudy model (see Database setup)
+  migrations/
 src/
   app/
+    api/
+      health/route.ts         deployment health check
+      simulation/
+        resilience/route.ts   stateless outage-comparison endpoint
+        studies/route.ts       saved-comparison library (reads/writes Postgres)
     page.tsx                 landing page (the pitch)
     dashboard/
       layout.tsx              sidebar, top bar, SimProvider
@@ -129,6 +158,7 @@ src/
       scenarios.ts        heatwave, worst day, ordinary day, rainy day
       types.ts
     format.ts             naira formatting, temperature colours
+    prisma.ts             lazy Prisma client (null if DATABASE_URL isn't set)
 scripts/
   report.ts               prints a text report of every scenario (npm run sim:report)
 docs/

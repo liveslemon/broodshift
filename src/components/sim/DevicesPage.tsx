@@ -1,8 +1,9 @@
 "use client";
 
-import { AlertTriangle, CheckCircle2, PackagePlus, Search, Wrench } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Info, PackagePlus, Search, Wrench } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -140,6 +141,15 @@ export default function DevicesPage() {
           </span>
         </div>
       </header>
+
+      <Alert>
+        <Info className="text-cool" aria-hidden="true" />
+        <AlertDescription className="text-[11.5px] text-muted">
+          <span className="font-medium text-fg">No real workflow behind this page.</span>{" "}
+          Reporting an issue, ordering a part or requesting a technician only saves the request in this browser tab —
+          nothing is sent to a service provider, and it&apos;s gone when you leave or reload.
+        </AlertDescription>
+      </Alert>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Card>
@@ -378,8 +388,7 @@ export default function DevicesPage() {
       </Card>
 
       <p className="pb-4 text-center text-[11px] text-dim">
-        Generator service is due every {GENERATOR_SERVICE_INTERVAL_HOURS} engine-hours. Requests stay in page memory
-        until you leave or reload; they are not sent to a farm or service provider. The backend only runs simulation analyses.
+        Generator service is due every {GENERATOR_SERVICE_INTERVAL_HOURS} engine-hours.
       </p>
 
       <Dialog open={!!detailsDevice} onOpenChange={(o) => !o && setDetailsDevice(null)}>
